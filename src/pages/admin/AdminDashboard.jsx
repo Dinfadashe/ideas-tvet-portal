@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { generatePhotoAlbum } from '../../utils/generatePhotoAlbum.js'
+import DownloadAllAdmissionLetters from '../../components/DownloadAllAdmissionLetters.jsx'
 import toast from 'react-hot-toast'
 import { Users, UserCheck, BookOpen, GraduationCap, ArrowRight, Clock, Download, ImageIcon } from 'lucide-react'
 
@@ -166,6 +167,9 @@ export default function AdminDashboard() {
             : <Download size={16} style={{ opacity:0.7 }} />
           }
         </button>
+
+        {/* All Admission Letters in ONE PDF */}
+        <DownloadAllAdmissionLetters />
       </div>
 
       {/* Recent Students */}
