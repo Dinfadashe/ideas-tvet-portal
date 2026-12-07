@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useAuth } from '../../hooks/useAuth.jsx'
 import { supabase } from '../../lib/supabase.js'
 import toast from 'react-hot-toast'
+import DownloadLogbookButton from '../../components/DownloadLogbookButton.jsx'
 import { ChevronDown, ChevronRight, Save, Calendar, Upload, X, FileImage } from 'lucide-react'
 
 export default function StudentLogbook() {
@@ -159,7 +160,8 @@ export default function StudentLogbook() {
           <h1 style={{ fontFamily: 'Syne', fontSize: 22, fontWeight: 800, color: '#0a1628' }}>My Logbook</h1>
           <p style={{ color: '#64748b', fontSize: 13 }}>3-month internship logbook (weekdays only)</p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
+          <DownloadLogbookButton studentId={profile?.id} label="Download My Logbook (PDF)" />
           <div style={{ textAlign: 'right' }}>
             <div style={{ fontFamily: 'Syne', fontWeight: 700, fontSize: 16, color: '#0a1628' }}>
               {totalFilled}/{totalEntries}

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import toast from 'react-hot-toast'
+import DownloadLogbookButton from '../../components/DownloadLogbookButton'
 
 const MONTHS = ['September 2026', 'October 2026', 'November 2026']
 
@@ -380,7 +381,10 @@ export default function InstructorDashboard() {
 
                 {/* Logbook Entries */}
                 <div className="card">
-                  <div className="card-title">📋 Logbook Entries</div>
+                  <div className="card-title" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
+                    <span>📋 Logbook Entries</span>
+                    <DownloadLogbookButton studentId={selected.id} compact label="Download PDF" />
+                  </div>
 
                   {/* Progress bar */}
                   {totalEntries > 0 && (
