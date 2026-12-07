@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase'
 import { useAuth } from '../../hooks/useAuth'
 import toast from 'react-hot-toast'
+import DownloadLogbookButton, { getJsPDF, generateLogbookDoc } from '../../components/DownloadLogbookButton'
 
 const MONTHS = ['September 2026', 'October 2026', 'November 2026']
 const TABS = ['Overview', 'Trainees', 'Instructors', 'Logbooks']
@@ -90,11 +91,10 @@ export default function MonitoringDashboard() {
     if (!notifyMsg.trim()) { toast.error('Please enter a message'); return }
     setSending(true)
     try {
-      const res = await fetch('/.netlify/functions/send-email', {
+      const res = await fetch('/.netlify/functions/send-me-notification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          type: 'me_notification',
           to_email: notifyModal.email,
           to_name: notifyModal.full_name,
           message: notifyMsg,
@@ -112,27 +112,37 @@ export default function MonitoringDashboard() {
     }
   }
 
-  // ── DOWNLOAD LOGBOOK ZIP ──
+  // ── DOWNLOAD LOGBOOK ZIP (built in the browser: one PDF per trainee) ──
   async function downloadLogbookZip() {
     setDownloadingZip(true)
-    toast('Generating logbook ZIP — this may take a moment...')
     try {
-      const res = await fetch('/.netlify/functions/generate-logbook-zip', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ requested_by: user.id }),
+      const loadScript = src => new Promise((res, rej) => {
+        if (document.querySelector(`script[src="${src}"]`)) return res()
+        const s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s)
       })
-      if (!res.ok) throw new Error('Generation failed')
-      const blob = await res.blob()
+      await loadScript('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js')
+      const JsPDF = await getJsPDF()
+      const zip = new window.JSZip()
+      const list = trainees
+      let failed = 0
+      for (let i = 0; i < list.length; i++) {
+        toast.loading(`Building logbook ${i + 1} of ${list.length}...`, { id: 'zipprog' })
+        try {
+          const { doc, fileName } = await generateLogbookDoc(list[i].id, JsPDF)
+          zip.file(fileName, doc.output('arraybuffer'))
+        } catch { failed++ }
+      }
+      toast.loading('Compressing ZIP...', { id: 'zipprog' })
+      const blob = await zip.generateAsync({ type: 'blob' })
       const url = URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.href = url
       a.download = 'IDEAS_TVET_All_Logbooks.zip'
       a.click()
       URL.revokeObjectURL(url)
-      toast.success('ZIP downloaded!')
+      toast.success(failed ? `ZIP downloaded (${failed} failed)` : 'ZIP downloaded!', { id: 'zipprog' })
     } catch (err) {
-      toast.error('Download failed: ' + err.message)
+      toast.error('Download failed: ' + err.message, { id: 'zipprog' })
     } finally {
       setDownloadingZip(false)
     }
@@ -479,7 +489,7 @@ export default function MonitoringDashboard() {
                   </button>
 
                   <p style={{ fontSize: 11, color: '#94a3b8', marginTop: 12 }}>
-                    Note: Generation may take 1–2 minutes depending on the number of entries.
+                    Note: Each trainee's logbook is built in your browser, so keep this tab open until the ZIP downloads (a few minutes).
                   </p>
 
                   {/* Per-trainee logbook summary */}
@@ -499,6 +509,7 @@ export default function MonitoringDashboard() {
                           <th>Filled</th>
                           <th>Total</th>
                           <th>%</th>
+                          <th>PDF</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -518,6 +529,7 @@ export default function MonitoringDashboard() {
                                   <span style={{ fontSize: 11, fontWeight: 700, color: pct >= 50 ? '#16a34a' : '#b45309' }}>{pct}%</span>
                                 </div>
                               </td>
+                              <td><DownloadLogbookButton studentId={t.id} compact /></td>
                             </tr>
                           )
                         })}
