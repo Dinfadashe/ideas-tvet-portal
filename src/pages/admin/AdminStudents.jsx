@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import toast from 'react-hot-toast'
+import DownloadLogbookButton from '../../components/DownloadLogbookButton.jsx'
 import { Search, Filter, Eye, Mail, ChevronDown, RefreshCw } from 'lucide-react'
 
 const STATUS_OPTIONS = ['all', 'pending', 'admitted', 'active', 'intern', 'graduated', 'inactive']
@@ -159,21 +160,22 @@ export default function AdminStudents() {
                         </div>
                         <div>
                           <div style={{ fontWeight: 500, fontSize: 14 }}>{s.full_name}</div>
-                          {s.profile_updated && <div style={{ fontSize: 11, color: '#2db84b' }}>✓ Profile complete</div>}
+                          {s.profile_updated && <div style={{ fontSize: 11, color: '#2db84b' }}>âœ“ Profile complete</div>}
                         </div>
                       </div>
                     </td>
                     <td style={{ color: '#64748b', fontSize: 13 }}>{s.email}</td>
-                    <td style={{ color: '#64748b', fontSize: 13 }}>{s.phone || '—'}</td>
+                    <td style={{ color: '#64748b', fontSize: 13 }}>{s.phone || 'â€”'}</td>
                     <td>{statusBadge[s.status] || <span className="badge badge-gray">{s.status}</span>}</td>
                     <td>
                       {s.admission_accepted
-                        ? <span style={{ fontSize: 12, color: '#2db84b' }}>✓ Accepted</span>
+                        ? <span style={{ fontSize: 12, color: '#2db84b' }}>âœ“ Accepted</span>
                         : <span style={{ fontSize: 12, color: '#94a3b8' }}>Pending</span>
                       }
                     </td>
                     <td>
                       <div style={{ display: 'flex', gap: 6 }}>
+                        <DownloadLogbookButton studentId={s.id} compact />
                         <button
                           className="btn btn-outline btn-sm"
                           onClick={() => navigate(`/admin/students/${s.id}`)}
@@ -201,3 +203,4 @@ export default function AdminStudents() {
     </div>
   )
 }
+

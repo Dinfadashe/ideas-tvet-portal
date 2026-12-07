@@ -1,8 +1,9 @@
-import { useEffect, useState } from 'react'
+﻿import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../../lib/supabase.js'
 import { sendInternshipEmail, sendAdmissionLetter } from '../../lib/email.js'
 import toast from 'react-hot-toast'
+import DownloadLogbookButton from '../../components/DownloadLogbookButton.jsx'
 import { ArrowLeft, Mail, Save, Briefcase, GraduationCap, UserX, RefreshCw, Copy, ExternalLink } from 'lucide-react'
 
 const STATUS_OPTIONS = ['pending', 'admitted', 'active', 'intern', 'graduated', 'inactive']
@@ -271,7 +272,7 @@ export default function AdminStudentDetail() {
                 <div style={{ fontSize: 12, color: '#94a3b8', marginBottom: 4 }}>Acceptance Status</div>
                 <div style={{ fontWeight: 500, color: student.admission_accepted ? '#2db84b' : '#94a3b8' }}>
                   {student.admission_accepted
-                    ? `✓ Accepted on ${new Date(student.admission_accepted_at).toLocaleDateString('en-GB')}`
+                    ? `âœ“ Accepted on ${new Date(student.admission_accepted_at).toLocaleDateString('en-GB')}`
                     : 'Not yet accepted'
                   }
                 </div>
@@ -317,6 +318,7 @@ export default function AdminStudentDetail() {
                   <span>Entries filled</span>
                   <span style={{ fontWeight: 600 }}>{logbookProgress.filled}/{logbookProgress.total}</span>
                 </div>
+                <div style={{ marginBottom: 12 }}><DownloadLogbookButton studentId={student.id} label="Download Logbook (PDF)" /></div>
                 <div className="progress-bar">
                   <div
                     className="progress-fill"
